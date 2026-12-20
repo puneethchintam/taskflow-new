@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task - Taskflow</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>Taskflow</h2>
+
+        <nav>
+            <a th:href="@{/}">All tasks</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <h1>Edit task</h1>
+
+        <form class="task-form"
+              th:action="@{/tasks/{id}/edit(id=${task.id})}"
+              th:object="${task}"
+              method="post">
+
+            <div class="field">
+
+                <label>Task title</label>
+
+                <input type="text"
+                       th:field="*{title}"
+                       maxlength="120"
+                       required>
+
+                <small class="error"
+                       th:errors="*{title}"></small>
+
+            </div>
+
+            <div class="field">
+
+                <label>Notes</label>
+
+                <textarea th:field="*{notes}"
+                          maxlength="500"
+                          rows="4"></textarea>
+
+                <small class="error"
+                       th:errors="*{notes}"></small>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="field grow">
+
+                    <label>Priority</label>
+
+                    <select th:field="*{priority}">
+
+                        <option th:each="p : ${priorities}"
+                                th:value="${p}"
+                                th:text="${p.label}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="field grow">
+
+                    <label>Due date</label>
+
+                    <input type="date"
+                           th:field="*{dueDate}">
+
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <button class="primary-btn" type="submit">
+                    Save changes
+                </button>
+
+                <a class="cancel-btn" th:href="@{/}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+</body>
+</html>

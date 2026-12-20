@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Taskflow</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h2>Taskflow</h2>
+
+        <nav>
+            <a th:href="@{/(filter='all')}"
+               th:classappend="${filter == 'all' ? 'active' : ''}">
+                All tasks
+                <span th:text="${allCount}"></span>
+            </a>
+
+            <a th:href="@{/(filter='todo')}"
+               th:classappend="${filter == 'todo' ? 'active' : ''}">
+                To do
+                <span th:text="${todoCount}"></span>
+            </a>
+
+            <a th:href="@{/(filter='done')}"
+               th:classappend="${filter == 'done' ? 'active' : ''}">
+                Done
+                <span th:text="${doneCount}"></span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <main class="content">
+
+        <h1 th:text="${filter == 'todo' ? 'To do' :
+                     (filter == 'done' ? 'Done' : 'All tasks')}">
+            All tasks
+        </h1>
+
+        <form class="task-form"
+              th:action="@{/tasks}"
+              th:object="${task}"
+              method="post">
+
+            <div class="form-row">
+
+                <div class="field grow">
+                    <label>New task</label>
+                    <input type="text"
+                           th:field="*{title}"
+                           placeholder="What needs doing?"
+                           maxlength="120"
+                           required>
+
+                    <small class="error"
+                           th:errors="*{title}"></small>
+                </div>
+
+                <div class="field">
+                    <label>Priority</label>
+                    <select th:field="*{priority}">
+                        <option th:each="p : ${priorities}"
+                                th:value="${p}"
+                                th:text="${p.label}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Due date</label>
+                    <input type="date"
+                           th:field="*{dueDate}">
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="field grow">
+                    <label>Notes (optional)</label>
+                    <input type="text"
+                           th:field="*{notes}"
+                           placeholder="Anything worth remembering"
+                           maxlength="500">
+
+                    <small class="error"
+                           th:errors="*{notes}"></small>
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    Add task
+                </button>
+
+            </div>
+
+        </form>
+
+        <div class="task-list">
+
+            <p class="empty" th:if="${#lists.isEmpty(tasks)}">
+                No tasks to display.
+            </p>
+
+            <div class="task-card"
+                 th:each="item : ${tasks}"
+                 th:classappend="${#strings.toLowerCase(item.priority.name())
+                 + (item.completed ? ' completed' : '')}">
+
+                <form th:action="@{/tasks/{id}/toggle(id=${item.id})}"
+                      method="post">
+
+                    <button type="submit"
+                            class="toggle-btn"
+                            th:classappend="${item.completed ? 'checked' : ''}"
+                            th:text="${item.completed ? '✓' : ''}"
+                            aria-label="Toggle task completion">
+                    </button>
+
+                </form>
+
+                <div class="task-details">
+
+                    <h3 class="task-title"
+                        th:text="${item.title}">
+                    </h3>
+
+                    <p class="notes"
+                       th:if="${item.notes != null and !item.notes.isEmpty()}"
+                       th:text="${item.notes}">
+                    </p>
+
+                    <div class="task-meta">
+
+                        <span class="priority"
+                              th:text="${item.priority.label}">
+                        </span>
+
+                        <span th:if="${item.dueDate != null}"
+                              th:classappend="${item.overdue ? 'overdue' : ''}"
+                              th:text="${(item.overdue ? 'Overdue: ' : 'Due ')
+                              + #temporals.format(item.dueDate, 'dd MMM yyyy')}">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="actions">
+
+                    <a th:href="@{/tasks/{id}/edit(id=${item.id})}">
+                        Edit
+                    </a>
+
+                    <form th:action="@{/tasks/{id}/delete(id=${item.id})}"
+                          method="post"
+                          onsubmit="return confirm('Delete this task?')">
+
+                        <button type="submit">Delete</button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
