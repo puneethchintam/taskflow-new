@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>TaskFlow</h1>
+    <p>Manage your daily tasks</p>
+
+    <div class="stats">
+        <span>All: <b id="allCount">0</b></span>
+        <span>Pending: <b id="todoCount">0</b></span>
+        <span>Completed: <b id="doneCount">0</b></span>
+    </div>
+
+    <form id="taskForm">
+
+        <input type="hidden" id="taskId">
+
+        <input type="text"
+               id="title"
+               placeholder="Task title"
+               required>
+
+        <textarea id="notes"
+                  placeholder="Task description"></textarea>
+
+        <select id="priority" required></select>
+
+        <input type="date" id="dueDate">
+
+        <button type="submit" id="submitButton">
+            Add Task
+        </button>
+
+    </form>
+
+    <div class="filters">
+        <button onclick="loadTasks('all')">All</button>
+        <button onclick="loadTasks('todo')">Pending</button>
+        <button onclick="loadTasks('done')">Completed</button>
+    </div>
+
+    <div id="taskList"></div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

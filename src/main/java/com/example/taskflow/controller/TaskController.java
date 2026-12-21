@@ -4,14 +4,14 @@ import com.example.taskflow.model.Priority;
 import com.example.taskflow.model.Task;
 import com.example.taskflow.service.TaskService;
 import jakarta.validation.Valid;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
-@Controller
+@RestController
+@RequestMapping("/api/tasks")
 public class TaskController {
 
     private final TaskService service;
@@ -20,57 +20,48 @@ public class TaskController {
         this.service = service;
     }
 
-    @GetMapping("/")
-    public String index(
-            @RequestParam(defaultValue = "all") String filter,
-            Model model) {
+    // Get all tasks or filtered tasks
+    @GetMapping
+    public List<Task> getTasks(
+            @RequestParam(defaultValue = "all") String filter) {
 
-        populateModel(model, filter);
-        model.addAttribute("task", new Task());
+        List<Task> allTasks = service.findAll();
 
-        return "index";
+        return switch (filter) {
+            case "todo" -> allTasks.stream()
+                    .filter(t -> !t.isCompleted()).toList();
+
+            case "done" -> allTasks.stream()
+                    .filter(Task::isCompleted).toList();
+
+            default -> allTasks;
+        };
     }
 
-    @PostMapping("/tasks")
-    public String addTask(
-            @Valid @ModelAttribute("task") Task task,
-            BindingResult result,
-            Model model) {
+    // Get a specific task
+    @GetMapping("/{id}")
+    public Task getTask(@PathVariable Long id) {
+        return service.findById(id);
+    }
 
-        if (result.hasErrors()) {
-            populateModel(model, "all");
-            return "index";
-        }
+    // Create a new task
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Task addTask(@Valid @RequestBody Task task) {
 
         task.setId(null);
         task.setCompleted(false);
+
         service.save(task);
 
-        return "redirect:/";
+        return task;
     }
 
-    @GetMapping("/tasks/{id}/edit")
-    public String editTask(@PathVariable Long id,
-                           Model model) {
-
-        model.addAttribute("task", service.findById(id));
-        model.addAttribute("priorities", Priority.values());
-
-        return "edit";
-    }
-
-    @PostMapping("/tasks/{id}/edit")
-    public String updateTask(
+    // Update an existing task
+    @PutMapping("/{id}")
+    public Task updateTask(
             @PathVariable Long id,
-            @Valid @ModelAttribute("task") Task task,
-            BindingResult result,
-            Model model) {
-
-        if (result.hasErrors()) {
-            task.setId(id);
-            model.addAttribute("priorities", Priority.values());
-            return "edit";
-        }
+            @Valid @RequestBody Task task) {
 
         Task existing = service.findById(id);
 
@@ -81,49 +72,44 @@ public class TaskController {
 
         service.save(existing);
 
-        return "redirect:/";
+        return existing;
     }
 
-    @PostMapping("/tasks/{id}/toggle")
-    public String toggleTask(@PathVariable Long id) {
+    // Toggle task completion
+    @PatchMapping("/{id}/toggle")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void toggleTask(@PathVariable Long id) {
 
         service.toggleCompleted(id);
-
-        return "redirect:/";
     }
 
-    @PostMapping("/tasks/{id}/delete")
-    public String deleteTask(@PathVariable Long id) {
+    // Delete a task
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTask(@PathVariable Long id) {
 
         service.delete(id);
-
-        return "redirect:/";
     }
 
-    private void populateModel(Model model, String filter) {
+    // Get task counts
+    @GetMapping("/stats")
+    public Map<String, Long> getStats() {
 
         List<Task> allTasks = service.findAll();
 
-        List<Task> filteredTasks = switch (filter) {
-            case "todo" -> allTasks.stream()
-                    .filter(t -> !t.isCompleted()).toList();
+        return Map.of(
+                "allCount", (long) allTasks.size(),
+                "todoCount", allTasks.stream()
+                        .filter(t -> !t.isCompleted()).count(),
+                "doneCount", allTasks.stream()
+                        .filter(Task::isCompleted).count()
+        );
+    }
 
-            case "done" -> allTasks.stream()
-                    .filter(Task::isCompleted).toList();
+    // Get available priorities
+    @GetMapping("/priorities")
+    public Priority[] getPriorities() {
 
-            default -> allTasks;
-        };
-
-        model.addAttribute("tasks", filteredTasks);
-        model.addAttribute("filter", filter);
-        model.addAttribute("priorities", Priority.values());
-
-        model.addAttribute("allCount", allTasks.size());
-
-        model.addAttribute("todoCount", allTasks.stream()
-                .filter(t -> !t.isCompleted()).count());
-
-        model.addAttribute("doneCount", allTasks.stream()
-                .filter(Task::isCompleted).count());
+        return Priority.values();
     }
 }
