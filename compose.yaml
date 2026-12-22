@@ -20,7 +20,8 @@ services:
     image: taskflow-backend:v1
     container_name: taskflow-backend
     networks:
-      - taskflow-network
+      taskflow-network:
+        ipv4_address: 172.20.0.10
     restart: unless-stopped
 
 networks:
