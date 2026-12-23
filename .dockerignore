@@ -3,3 +3,6 @@
 !src/**
 !pom.xml
 !Dockerfile
+!.mvn/
+!.mvn/**
+!mvnw
